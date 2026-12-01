@@ -1,79 +1,79 @@
 # Plann.er
 
-A FastAPI backend for trip planning, built with Clean Architecture. Plann.er lets you create trips, invite participants, confirm attendance, and organize activities and useful links around each trip.
+Backend em FastAPI para planejamento de viagens, construído com Clean Architecture. O Plann.er permite criar viagens, convidar participantes, confirmar presença e organizar atividades e links úteis de cada viagem.
 
-## Features
+## Funcionalidades
 
-- **Trip management** - Create trips, fetch trip details, and confirm trips.
-- **Participant invitations** - Add invitees by email and confirm participation.
-- **Activities** - Schedule activities within the trip date range.
-- **Links** - Attach relevant links to a confirmed trip.
-- **Email notifications** - Send confirmation emails through background tasks with SMTP.
-- **Async persistence** - PostgreSQL storage with SQLAlchemy async sessions and Alembic migrations.
+- **Gerenciamento de viagens** - Crie viagens, consulte detalhes e confirme viagens.
+- **Convites para participantes** - Adicione convidados por e-mail e confirme a participação.
+- **Atividades** - Agende atividades dentro do período da viagem.
+- **Links** - Anexe links relevantes a uma viagem confirmada.
+- **Notificações por e-mail** - Envio de e-mails de confirmação em background via SMTP.
+- **Persistência assíncrona** - Armazenamento em PostgreSQL com SQLAlchemy assíncrono e migrações Alembic.
 
-## Tech Stack
+## Stack Tecnológica
 
 - [Python](https://www.python.org/) 3.14+
 - [FastAPI](https://fastapi.tiangolo.com/) + [Uvicorn](https://www.uvicorn.org/)
 - [SQLAlchemy](https://www.sqlalchemy.org/) (async) + [asyncpg](https://github.com/MagicStack/asyncpg)
 - [PostgreSQL](https://www.postgresql.org/)
-- [Alembic](https://alembic.sqlalchemy.org/) for migrations
-- [Pydantic](https://docs.pydantic.dev/) / pydantic-settings for validation and config
-- [pytest](https://docs.pytest.org/) + pytest-asyncio + httpx for tests
+- [Alembic](https://alembic.sqlalchemy.org/) para migrações
+- [Pydantic](https://docs.pydantic.dev/) / pydantic-settings para validação e configuração
+- [pytest](https://docs.pytest.org/) + pytest-asyncio + httpx para testes
 
-## Architecture
+## Arquitetura
 
-The project follows a Clean Architecture layout:
+O projeto segue uma estrutura baseada em Clean Architecture:
 
 ```text
 app/
-├── domain/              # Entities, value objects, exceptions, ports
-│   └── ports/           # Input ports (use cases) and output ports (repos, UoW, notifications)
-├── application/         # Use cases and DTOs
+├── domain/              # Entidades, value objects, exceções, portas
+│   └── ports/           # Portas de entrada (casos de uso) e saída (repos, UoW, notificações)
+├── application/         # Casos de uso e DTOs
 ├── adapters/
-│   ├── inbound/         # FastAPI routes, schemas, dependency wiring
-│   └── outbound/        # SQLAlchemy models/repositories/mappers, email adapters
-└── infrastructure/      # Settings, database engine/session, unit of work
+│   ├── inbound/         # Rotas FastAPI, schemas e wiring de dependências
+│   └── outbound/        # Modelos/repositórios/mappers SQLAlchemy, adapters de e-mail
+└── infrastructure/      # Configurações, engine/sessão do banco, unit of work
 ```
 
-Key patterns used in the codebase:
+Principais padrões utilizados no código:
 
-- **Ports and adapters** to keep domain/application logic independent from frameworks.
-- **Unit of Work** (`SqlAlchemyUnitOfWork`) for transaction boundaries.
-- **Repository pattern** with SQLAlchemy implementations behind domain ports.
-- **Mappers** between domain entities and persistence models.
+- **Ports and Adapters** para manter a lógica de domínio/aplicação independente de frameworks.
+- **Unit of Work** (`SqlAlchemyUnitOfWork`) para controle de transações.
+- **Repository Pattern** com implementações SQLAlchemy por trás de portas do domínio.
+- **Mappers** para conversão entre entidades de domínio e modelos de persistência.
 
-## Getting Started
+## Como Começar
 
-### Prerequisites
+### Pré-requisitos
 
-- Python 3.14+ (the Dev Container uses Python 3.14)
-- PostgreSQL 17+ (or Docker)
+- Python 3.14+ (o Dev Container usa Python 3.14)
+- PostgreSQL 17+ (ou Docker)
 - `pip`
 
-### Option 1: Dev Container (recommended)
+### Opção 1: Dev Container (recomendado)
 
-The repository includes a Dev Container configuration with the app and two PostgreSQL services:
+O repositório inclui configuração de Dev Container com a aplicação e dois serviços PostgreSQL:
 
-| Service | Purpose | Internal Port | Host Port |
-| --- | --- | --- | ---: |
-| `app` | Development container | - | - |
-| `db` | Development database | 5432 | 5434 |
-| `db-test` | Test database | 5432 | 5433 |
+| Serviço | Finalidade | Porta interna | Porta no host |
+| --- | --- | ---: | ---: |
+| `app` | Container de desenvolvimento | - | - |
+| `db` | Banco de desenvolvimento | 5432 | 5434 |
+| `db-test` | Banco de testes | 5432 | 5433 |
 
-1. Open the repository in VS Code Dev Containers.
-2. Wait for the container to build and start.
-3. Install dependencies and configure environment variables.
+1. Abra o repositório no VS Code Dev Containers.
+2. Aguarde a construção e inicialização do container.
+3. Instale as dependências e configure as variáveis de ambiente.
 
-You can also start the services manually:
+Você também pode iniciar os serviços manualmente:
 
 ```bash
 docker compose -f .devcontainer/docker-compose.yml up -d
 ```
 
-### Option 2: Local setup
+### Opção 2: Configuração local
 
-1. Clone the repository and create a virtual environment:
+1. Clone o repositório e crie um ambiente virtual:
 
 ```bash
 git clone <repository-url>
@@ -82,17 +82,17 @@ python -m venv .venv
 source .venv/bin/activate
 ```
 
-2. Install dependencies:
+2. Instale as dependências:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Create a `.env` file in the project root.
+3. Crie um arquivo `.env` na raiz do projeto.
 
-## Configuration
+## Configuração
 
-The application reads configuration from `.env` via `pydantic-settings`. Example:
+A aplicação lê as configurações do arquivo `.env` via `pydantic-settings`. Exemplo:
 
 ```env
 APP_HOST=localhost
@@ -100,62 +100,62 @@ APP_PORT=8000
 DATABASE_URL=postgresql+asyncpg://postgres:postgres@db:5432/planner
 TEST_DATABASE_URL=postgresql+asyncpg://postgres:postgres@db-test:5432/planner_test
 API_PREFIX=/api
-OWNER_NAME=Your Name
-EMAIL_USERNAME=your-smtp-username
-EMAIL_PASSWORD=your-smtp-password
+OWNER_NAME=Seu Nome
+EMAIL_USERNAME=seu-usuario-smtp
+EMAIL_PASSWORD=sua-senha-smtp
 ```
 
 > [!IMPORTANT]
-> Do not commit real credentials. The SMTP adapter is currently configured for Ethereal test SMTP (`smtp.ethereal.email:587`).
+> Não faça commit de credenciais reais. O adapter SMTP está atualmente configurado para o SMTP de teste da Ethereal (`smtp.ethereal.email:587`).
 
-## Database Migrations
+## Migrações do Banco de Dados
 
-The application does **not** create tables automatically. Apply Alembic migrations before starting the API:
+A aplicação **não** cria tabelas automaticamente. Aplique as migrações do Alembic antes de iniciar a API:
 
 ```bash
 alembic upgrade head
 ```
 
-To create a new migration after model changes:
+Para criar uma nova migração após alterações nos modelos:
 
 ```bash
-alembic revision --autogenerate -m "description"
+alembic revision --autogenerate -m "descrição"
 ```
 
 > [!NOTE]
-> Run Alembic commands from the repository root. Autogeneration depends on models imported in `alembic/env.py`.
+> Execute os comandos do Alembic a partir da raiz do repositório. A autogeração depende dos modelos importados em `alembic/env.py`.
 
-## Running the Application
+## Executando a Aplicação
 
-Start the FastAPI server after configuring the database and applying migrations:
+Inicie o servidor FastAPI após configurar o banco de dados e aplicar as migrações:
 
 ```bash
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-The API will be available at:
+A API ficará disponível em:
 
-- API base: `http://localhost:8000/api`
+- Base da API: `http://localhost:8000/api`
 - Swagger UI: `http://localhost:8000/docs`
 - ReDoc: `http://localhost:8000/redoc`
 
-## API Overview
+## Visão Geral da API
 
-All routes are prefixed with `/api/trips`.
+Todas as rotas possuem o prefixo `/api/trips`.
 
-| Method | Path | Description | Status |
+| Método | Caminho | Descrição | Status |
 | --- | --- | --- | ---: |
-| `POST` | `/api/trips` | Create a new trip | 201 |
-| `GET` | `/api/trips/{trip_id}` | Get trip details | 200 |
-| `POST` | `/api/trips/{trip_id}/confirm` | Confirm a trip | 204 |
-| `POST` | `/api/trips/{trip_id}/links` | Add a link to a confirmed trip | 201 |
-| `POST` | `/api/trips/{trip_id}/activities` | Add an activity to a confirmed trip | 201 |
-| `POST` | `/api/trips/{trip_id}/emails_to_invite` | Add an invitee email | 201 |
-| `POST` | `/api/trips/{trip_id}/emails_to_invite/{email_to_invite_id}/confirm` | Confirm participant attendance | 204 |
-| `GET` | `/api/trips/{trip_id}/emails_to_invite` | List invited emails | 200 |
-| `GET` | `/api/trips/{trip_id}/activities` | List trip activities | 200 |
+| `POST` | `/api/trips` | Cria uma nova viagem | 201 |
+| `GET` | `/api/trips/{trip_id}` | Obtém detalhes da viagem | 200 |
+| `POST` | `/api/trips/{trip_id}/confirm` | Confirma uma viagem | 204 |
+| `POST` | `/api/trips/{trip_id}/links` | Adiciona um link a uma viagem confirmada | 201 |
+| `POST` | `/api/trips/{trip_id}/activities` | Adiciona uma atividade a uma viagem confirmada | 201 |
+| `POST` | `/api/trips/{trip_id}/emails_to_invite` | Adiciona um e-mail de convite | 201 |
+| `POST` | `/api/trips/{trip_id}/emails_to_invite/{email_to_invite_id}/confirm` | Confirma a presença do participante | 204 |
+| `GET` | `/api/trips/{trip_id}/emails_to_invite` | Lista e-mails convidados | 200 |
+| `GET` | `/api/trips/{trip_id}/activities` | Lista atividades da viagem | 200 |
 
-### Example: Create a trip
+### Exemplo: Criar uma viagem
 
 ```bash
 curl -X POST "http://localhost:8000/api/trips" \
@@ -164,45 +164,45 @@ curl -X POST "http://localhost:8000/api/trips" \
     "destination": "Florianópolis, SC",
     "start_date": "2026-12-20",
     "end_date": "2026-12-27",
-    "owner_name": "Jane Doe",
-    "owner_email": "jane@example.com",
+    "owner_name": "Maria Silva",
+    "owner_email": "maria@example.com",
     "emails_to_invite": [
-      { "email_to_invite": "guest@example.com" }
+      { "email_to_invite": "convidado@example.com" }
     ]
   }'
 ```
 
-## Testing
+## Testes
 
-The test suite uses `pytest` with async support. The default test configuration includes a session-scoped database setup fixture, so the test database must be reachable.
+A suíte de testes usa `pytest` com suporte assíncrono. A configuração padrão inclui um fixture de setup de banco com escopo de sessão, portanto o banco de testes precisa estar acessível.
 
 ```bash
-# Run all tests
+# Executar todos os testes
 pytest
 
-# Run a specific test file
+# Executar um arquivo de teste específico
 pytest tests/application/use_cases/test_create_trip_use_case.py
 
-# Run with coverage
+# Executar com cobertura
 pytest --cov=app
 ```
 
 > [!IMPORTANT]
-> `pytest` expects `TEST_DATABASE_URL` to point to a running PostgreSQL instance. In the Dev Container setup, this is the `db-test` service.
+> O `pytest` espera que `TEST_DATABASE_URL` aponte para uma instância PostgreSQL em execução. No setup do Dev Container, esse serviço é o `db-test`.
 
-## Project Structure
+## Estrutura do Projeto
 
 ```text
 .
-├── alembic/                 # Migration environment and versions
+├── alembic/                 # Ambiente e versões de migração
 ├── app/
-│   ├── adapters/            # Inbound API and outbound DB/email adapters
-│   ├── application/         # Use cases and DTOs
-│   ├── domain/              # Entities, value objects, exceptions, ports
-│   ├── infrastructure/      # Config, DB session, unit of work
-│   └── main.py              # FastAPI application entrypoint
-├── tests/                   # Application/use case tests
-├── .devcontainer/           # Dev Container and Docker Compose setup
+│   ├── adapters/            # Adapters de entrada API e saída DB/e-mail
+│   ├── application/         # Casos de uso e DTOs
+│   ├── domain/              # Entidades, value objects, exceções, portas
+│   ├── infrastructure/      # Configuração, sessão DB, unit of work
+│   └── main.py              # Ponto de entrada da aplicação FastAPI
+├── tests/                   # Testes de aplicação/casos de uso
+├── .devcontainer/           # Configuração de Dev Container e Docker Compose
 ├── alembic.ini
 ├── pytest.ini
 └── requirements.txt
