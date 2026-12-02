@@ -44,4 +44,4 @@ class Link:
         self.__trip_id = trip_id
 
     def __repr__(self) -> str:
-        return self.link
+        return f'Link(title={self.__title!r}, link={self.link!r})'

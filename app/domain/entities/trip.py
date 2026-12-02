@@ -21,9 +21,9 @@ class Trip:
         owner_name: str,
         owner_email: Email,
         status: bool = False,
-        activities: list[Activity] = [],
-        links: list[Link] = [],
-        emails_to_invite: list[EmailToInvite] = []
+        activities: list[Activity] | None = None,
+        links: list[Link] | None = None,
+        emails_to_invite: list[EmailToInvite] | None = None
     ) -> None:
         if end_date <= start_date:
             raise InvalidTripDatesError
@@ -34,9 +34,11 @@ class Trip:
         self.__owner_name = owner_name
         self.__owner_email = owner_email
         self.__status = status
-        self.__activities = activities
-        self.__links = links
-        self.__emails_to_invite = emails_to_invite
+        self.__activities = activities if activities is not None else []
+        self.__links = links if links is not None else []
+        self.__emails_to_invite = (
+            emails_to_invite if emails_to_invite is not None else []
+        )
 
     @property
     def id(self) -> UUID:
@@ -56,6 +58,8 @@ class Trip:
 
     @start_date.setter
     def start_date(self, start_date: date) -> None:
+        if self.__end_date <= start_date:
+            raise InvalidTripDatesError
         self.__start_date = start_date
 
     @property
@@ -64,6 +68,8 @@ class Trip:
 
     @end_date.setter
     def end_date(self, end_date: date) -> None:
+        if end_date <= self.__start_date:
+            raise InvalidTripDatesError
         self.__end_date = end_date
 
     @property

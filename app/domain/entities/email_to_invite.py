@@ -62,4 +62,7 @@ class EmailToInvite:
         self.__fullname = fullname
 
     def __repr__(self) -> str:
-        return self.__email
+        return (
+            f'EmailToInvite(email={self.__email.email!r}, '
+            f'presence={self.__presence})'
+        )
