@@ -20,7 +20,7 @@ class GetTripByIdUseCase:
             emails_to_invite = [GetEmailToInviteDTO(
                 email_to_invite.fullname, email_to_invite.email.email, email_to_invite.presence) for email_to_invite in trip_found.emails_to_invite]
 
-            links = [LinkDTO(link.link, link.title)
+            links = [LinkDTO(link.link.address, link.title)
                      for link in trip_found.links]
 
             activities = [ActivityDTO(activity.title, activity.date, activity.time)

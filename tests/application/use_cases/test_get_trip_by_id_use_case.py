@@ -32,7 +32,7 @@ async def test_get_trip_by_id_success(trip_repo_mock):
     trip_mock.emails_to_invite = [email_mock]
     
     link_mock = MagicMock()
-    link_mock.link = "https://example.com"
+    link_mock.link.address = "https://example.com"
     link_mock.title = "Example"
     trip_mock.links = [link_mock]
     

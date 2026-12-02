@@ -1,12 +1,12 @@
 from uuid import UUID
-from app.domain.value_objects.link import Link
+from app.domain.value_objects.link import Link as LinkVO
 
 
 class Link:
     def __init__(
         self,
         id: UUID,
-        link: Link,
+        link: LinkVO,
         title: str,
         trip_id: UUID = None
     ) -> None:
@@ -20,11 +20,11 @@ class Link:
         return self.__id
 
     @property
-    def link(self) -> Link:
+    def link(self) -> LinkVO:
         return self.__link
 
     @link.setter
-    def link(self, link: Link) -> None:
+    def link(self, link: LinkVO) -> None:
         self.__link = link
 
     @property
