@@ -8,6 +8,7 @@ from app.domain.exceptions.activity_outside_trip_dates_error import ActivityOuts
 from app.domain.exceptions.email_to_invite_not_found_error import EmailToInviteNotFoundError
 from app.domain.exceptions.invalid_trip_dates_error import InvalidTripDatesError
 from app.domain.exceptions.unconfirmed_trip_error import UnconfirmedTripError
+from app.domain.exceptions.trip_cannot_be_unconfirmed_error import TripCannotBeUnconfirmedError
 from app.domain.value_objects.email import Email
 
 
@@ -94,6 +95,8 @@ class Trip:
 
     @status.setter
     def status(self, status: bool) -> None:
+        if not status and (self.__activities or self.__links):
+            raise TripCannotBeUnconfirmedError
         self.__status = status
 
     @property
