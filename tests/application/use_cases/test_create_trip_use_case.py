@@ -6,7 +6,8 @@ from app.application.dto.email_dto import EmailToInviteDTO
 from app.domain.ports.output_ports.notification_sender import NotificationSender
 from app.domain.ports.output_ports.trip_repository import TripRepository
 from app.domain.ports.output_ports.unit_of_work import UnitOfWork
-from datetime import datetime, timedelta
+from app.domain.exceptions.trip_start_date_in_past_error import TripStartDateInPastError
+from datetime import date, datetime, timedelta
 
 
 @pytest.fixture
@@ -62,6 +63,35 @@ async def test_create_trip_success(uow_mock, trip_repo_mock, notification_sender
     # Assert send_notification was called with owner email
     args, kwargs = notification_sender_mock.send_notification.call_args
     assert "john@example.com" in args[0]
+
+
+@pytest.mark.asyncio
+async def test_create_trip_failure_start_date_in_past(uow_mock, trip_repo_mock, notification_sender_mock):
+    use_case = CreateTripUseCase(
+        trip_repo=trip_repo_mock,
+        uow=uow_mock,
+        notification_sender=notification_sender_mock,
+        email_message="You are invited"
+    )
+
+    start_date = date.today() - timedelta(days=1)
+    end_date = start_date + timedelta(days=5)
+
+    dto = CreateTripDTO(
+        destination="Paris",
+        start_date=start_date,
+        end_date=end_date,
+        owner_name="John Doe",
+        owner_email="john@example.com",
+        emails_to_invite=[]
+    )
+
+    with pytest.raises(TripStartDateInPastError):
+        await use_case.execute(dto)
+
+    uow_mock.__aenter__.assert_not_awaited()
+    trip_repo_mock.save.assert_not_called()
+    notification_sender_mock.send_notification.assert_not_called()
 
 
 @pytest.mark.asyncio

@@ -1,7 +1,9 @@
 import uuid
+from datetime import date, datetime
 from app.application.dto.trip_dto import CreateTripDTO, CreateTripOutputDTO
 from app.domain.entities.email_to_invite import EmailToInvite
 from app.domain.entities.trip import Trip
+from app.domain.exceptions.trip_start_date_in_past_error import TripStartDateInPastError
 from app.domain.ports.input_ports.create_trip_port import CreateTripPort
 from app.domain.ports.output_ports.notification_sender import NotificationSender
 from app.domain.ports.output_ports.trip_repository import TripRepository
@@ -23,6 +25,14 @@ class CreateTripUseCase(CreateTripPort):
         self.__email_message = email_message
 
     async def execute(self, trip_dto: CreateTripDTO) -> CreateTripOutputDTO:
+        start_date = (
+            trip_dto.start_date.date()
+            if isinstance(trip_dto.start_date, datetime)
+            else trip_dto.start_date
+        )
+        if start_date < date.today():
+            raise TripStartDateInPastError
+
         async with self.__uow:
             emails_to_invite = [EmailToInvite(id=uuid.uuid1(), email=Email(
                 email_dto.email)) for email_dto in trip_dto.emails_to_invite]
