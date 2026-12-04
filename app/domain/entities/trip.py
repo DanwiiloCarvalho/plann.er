@@ -8,6 +8,7 @@ from app.domain.exceptions.activity_outside_trip_dates_error import ActivityOuts
 from app.domain.exceptions.email_to_invite_not_found_error import EmailToInviteNotFoundError
 from app.domain.exceptions.invalid_trip_dates_error import InvalidTripDatesError
 from app.domain.exceptions.unconfirmed_trip_error import UnconfirmedTripError
+from app.domain.exceptions.trip_cannot_be_unconfirmed_error import TripCannotBeUnconfirmedError
 from app.domain.value_objects.email import Email
 
 
@@ -21,9 +22,9 @@ class Trip:
         owner_name: str,
         owner_email: Email,
         status: bool = False,
-        activities: list[Activity] = [],
-        links: list[Link] = [],
-        emails_to_invite: list[EmailToInvite] = []
+        activities: list[Activity] | None = None,
+        links: list[Link] | None = None,
+        emails_to_invite: list[EmailToInvite] | None = None
     ) -> None:
         if end_date <= start_date:
             raise InvalidTripDatesError
@@ -34,9 +35,11 @@ class Trip:
         self.__owner_name = owner_name
         self.__owner_email = owner_email
         self.__status = status
-        self.__activities = activities
-        self.__links = links
-        self.__emails_to_invite = emails_to_invite
+        self.__activities = activities if activities is not None else []
+        self.__links = links if links is not None else []
+        self.__emails_to_invite = (
+            emails_to_invite if emails_to_invite is not None else []
+        )
 
     @property
     def id(self) -> UUID:
@@ -56,6 +59,8 @@ class Trip:
 
     @start_date.setter
     def start_date(self, start_date: date) -> None:
+        if self.__end_date <= start_date:
+            raise InvalidTripDatesError
         self.__start_date = start_date
 
     @property
@@ -64,6 +69,8 @@ class Trip:
 
     @end_date.setter
     def end_date(self, end_date: date) -> None:
+        if end_date <= self.__start_date:
+            raise InvalidTripDatesError
         self.__end_date = end_date
 
     @property
@@ -88,6 +95,8 @@ class Trip:
 
     @status.setter
     def status(self, status: bool) -> None:
+        if not status and (self.__activities or self.__links):
+            raise TripCannotBeUnconfirmedError
         self.__status = status
 
     @property

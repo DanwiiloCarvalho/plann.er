@@ -24,7 +24,7 @@ class CreateTripLinkUseCase:
 
             new_link = Link(
                 id=uuid.uuid1(),
-                link=LinkValueObject(link.link).address,
+                link=LinkValueObject(link.link),
                 title=link.title
             )
 
@@ -33,6 +33,6 @@ class CreateTripLinkUseCase:
 
             return LinkResponseDTO(
                 id=new_link.id,
-                link=new_link.link,
+                link=new_link.link.address,
                 title=new_link.title
             )
