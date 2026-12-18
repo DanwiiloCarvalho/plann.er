@@ -133,6 +133,8 @@ class Trip:
         self.__emails_to_invite.append(email_to_invite)
 
     def confirm_guest(self, email_to_invite_id: uuid.UUID, fullname: str) -> None:
+        if not self.__status:
+            raise UnconfirmedTripError
         email_found = self.__find_email_to_invite(email_to_invite_id)
         if not email_found:
             raise EmailToInviteNotFoundError(email_to_invite_id)

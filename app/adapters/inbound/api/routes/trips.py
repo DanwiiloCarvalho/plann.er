@@ -193,7 +193,7 @@ async def confirm_participation_in_the_trip(
     except (TripNotFoundError, EmailToInviteNotFoundError) as exception:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail=str(exception))
-    except EmailToInviteConfirmedError as exception:
+    except (EmailToInviteConfirmedError, UnconfirmedTripError) as exception:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT, detail=str(exception))
 
